@@ -50,7 +50,7 @@ export const features: Feature[] = [
     title: "Live, the moment it happens.",
     short: "Sports, news and movie channels.",
     description:
-      "Live TV sits on the same screen as everything else. Filter by category, star the channels you keep returning to, and see what is on now and what comes next before you commit.",
+      "Live TV opens instantaneously with smart caching, lets you filter by category or search channels inside the live player drawer, star your favourites, and see what plays now and next.",
     tag: "LIVE TV",
     visual: {
       kind: "live-wall",
@@ -62,7 +62,7 @@ export const features: Feature[] = [
     title: "Take it with you.",
     short: "Downloads that keep playing offline.",
     description:
-      "Pick a quality, save the title, and leave. Downloads play back with no connection, and a notifier tells you when one is ready instead of leaving you guessing.",
+      "Pick a resolution and dubbed audio language, start background downloads that finish reliably even when minimized, and get notified the moment a film or episode is ready offline.",
     tag: "OFFLINE DOWNLOADS",
     visual: { kind: "download-concept", catalogIds: ["toy-story-5", "super-mario-galaxy"] },
   },
@@ -71,7 +71,7 @@ export const features: Feature[] = [
     title: "Make it your own.",
     short: "Subtitles, audio and picture, your way.",
     description:
-      "Subtitle settings live outside the player, so you can fix the size and style once. Quality and aspect controls are per device, tuned for the phone in your hand or the TV on your wall.",
+      "Switch between available audio dub tracks cleanly, hold the screen for instant 2x speed or double-tap to skip 10 seconds, and keep subtitle sizing and aspect ratio tailored per device.",
     tag: "SUBTITLES & PLAYBACK",
     visual: {
       kind: "language-concept",
