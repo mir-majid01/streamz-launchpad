@@ -27,11 +27,11 @@ describe("StreamZ release rules", () => {
     expect(site.socials).toContainEqual(site.telegram);
   });
   it("publishes only release metadata read from the release asset", () => {
-    expect(site.release.version).toBe("2.3.18");
-    expect(site.release.build).toBe("20318");
+    expect(site.release.version).toBe("2.3.19");
+    expect(site.release.build).toBe("20319");
     expect(site.release.size).toBe("78 MB");
     expect(site.release.checksum).toBe(
-      "9d43f28ef8358920d8afe31165e3838ccac61d10759be510d97257ecbeac966d",
+      "c1110aea989e7fc6f971f8ad1d2284e06b320ee3f979c3f9e629f7a394be6688",
     );
     expect(site.release.checksum).toMatch(/^[0-9a-f]{64}$/);
     expect(site.release.minimumAndroid).toBe("");
