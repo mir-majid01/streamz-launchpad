@@ -8,12 +8,14 @@ import { CatalogShowcase } from "@/components/streamz/catalog";
 import { LiveTvShowcase } from "@/components/streamz/live-tv";
 import { site } from "@/config/site";
 import { pageMeta } from "@/lib/page-meta";
+import { useLatestRelease } from "@/lib/release";
 
 export const Route = createFileRoute("/")({
   head: () => pageMeta("StreamZ · Films, series and live TV on Android", `StreamZ is an Android entertainment app: browse films and series, drop into live TV with a full guide, download for offline, and invite friends into a watch party. Current release v${site.release.version}.`, "/"),
   component: Home,
 });
 function Home() {
+  const release = useLatestRelease();
   return <div className="page-content">
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-beam" aria-hidden="true" />
@@ -21,7 +23,7 @@ function Home() {
       <div className="hero-vignette" aria-hidden="true" />
       <div className="hero-grain" aria-hidden="true" />
       <div className="hero-horizon" aria-hidden="true" />
-      <div className="wrap hero-inner"><div className="hero-copy"><Eyebrow>A NEW PERSPECTIVE ON ENTERTAINMENT</Eyebrow><h1 className="hero-wordmark" id="hero-title"><span className="mask-line"><span>Stream<span className="accent">Z</span></span></span></h1><h2 className="hero-headline"><span className="mask-line i-1"><span>Your world.</span></span><span className="mask-line i-2"><span>Beyond the ordinary.</span></span></h2><p className="hero-lede">Less noise. More possibility. A thoughtfully designed entertainment experience, made for your Android.</p><div className="hero-ctas"><DownloadButton /><Button variant="outline" size="lg" asChild><Link to="/features">Explore features <ArrowUpRight /></Link></Button></div><div className="hero-footnote"><Smartphone size={13} /> Made for Android <span>·</span> v{site.release.version} out now</div></div><div className="hero-phone"><Phone /><div className="phone-note"><Sparkles size={20} /><div><strong>Built for the way you watch.</strong><span>Films, series and live TV in one app</span></div></div></div></div>
+      <div className="wrap hero-inner"><div className="hero-copy"><Eyebrow>A NEW PERSPECTIVE ON ENTERTAINMENT</Eyebrow><h1 className="hero-wordmark" id="hero-title"><span className="mask-line"><span>Stream<span className="accent">Z</span></span></span></h1><h2 className="hero-headline"><span className="mask-line i-1"><span>Your world.</span></span><span className="mask-line i-2"><span>Beyond the ordinary.</span></span></h2><p className="hero-lede">Less noise. More possibility. A thoughtfully designed entertainment experience, made for your Android.</p><div className="hero-ctas"><DownloadButton /><Button variant="outline" size="lg" asChild><Link to="/features">Explore features <ArrowUpRight /></Link></Button></div><div className="hero-footnote"><Smartphone size={13} /> Made for Android <span>·</span> v{release.version} out now</div></div><div className="hero-phone"><Phone /><div className="phone-note"><Sparkles size={20} /><div><strong>Built for the way you watch.</strong><span>Films, series and live TV in one app</span></div></div></div></div>
       <div className="hero-bottom wrap"><span><span className="tiny-signal" /> ENTERTAINMENT, WITH A NEW POINT OF VIEW.</span><span>DESIGNED AROUND YOU <MoveUpRight size={13} /></span><a href="#possibilities">SCROLL TO EXPLORE <ArrowDown size={13} /></a></div>
     </section>
      <CatalogShowcase />

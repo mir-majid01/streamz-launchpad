@@ -4,9 +4,10 @@ import { Search, X, ArrowUpRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PageIntro, FaqList } from "@/components/streamz/shared";
-import { searchFaq } from "@/config/faq";
+import { buildFaqs, searchFaq } from "@/config/faq";
 import { site } from "@/config/site";
 import { pageMeta } from "@/lib/page-meta";
+import { useLatestRelease } from "@/lib/release";
 export const Route = createFileRoute("/support")({
   head: () =>
     pageMeta(
@@ -18,7 +19,8 @@ export const Route = createFileRoute("/support")({
 });
 function Support() {
   const [query, setQuery] = useState("");
-  const results = searchFaq(query);
+  const release = useLatestRelease();
+  const results = searchFaq(query, buildFaqs(release));
   return (
     <div className="page-content">
       <PageIntro

@@ -3,8 +3,9 @@ import { Radio } from "lucide-react";
 import { ChannelWall, LiveSurfaceGrid } from "@/components/streamz/live-tv";
 import { Phone } from "@/components/streamz/phone";
 import { DownloadBand, Eyebrow, FaqList, PageIntro, Reveal } from "@/components/streamz/shared";
-import { faqs } from "@/config/faq";
+import { buildFaqs } from "@/config/faq";
 import { pageMeta } from "@/lib/page-meta";
+import { useLatestRelease } from "@/lib/release";
 
 export const Route = createFileRoute("/live-tv")({
   head: () =>
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/live-tv")({
 });
 
 function LiveTv() {
+  const release = useLatestRelease();
   return (
     <div className="page-content">
       <PageIntro
@@ -59,7 +61,7 @@ function LiveTv() {
           <h2 id="live-faq-title">The short version.</h2>
         </Reveal>
         <Reveal>
-          <FaqList items={faqs.filter((faq) => faq.category === "Live TV")} />
+          <FaqList items={buildFaqs(release).filter((faq) => faq.category === "Live TV")} />
         </Reveal>
       </section>
       <DownloadBand />

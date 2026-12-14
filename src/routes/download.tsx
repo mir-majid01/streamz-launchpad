@@ -7,6 +7,7 @@ import { Eyebrow, Reveal } from "@/components/streamz/shared";
 import { site } from "@/config/site";
 import { verifyApk, type ApkStatus } from "@/lib/download";
 import { pageMeta } from "@/lib/page-meta";
+import { useLatestRelease } from "@/lib/release";
 
 export const Route = createFileRoute("/download")({
   head: () =>
@@ -38,7 +39,7 @@ function ReleaseStatus({ status }: { status: ApkStatus | "checking" }) {
 
 function DownloadPage() {
   const [status, setStatus] = useState<ApkStatus | "checking">("checking");
-  const { release } = site;
+  const release = useLatestRelease();
   useEffect(() => {
     let active = true;
     verifyApk(site.apkUrl).then((next) => {

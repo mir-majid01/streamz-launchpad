@@ -4,7 +4,8 @@ import { resolve } from "node:path";
 import { render, screen } from "@testing-library/react";
 import { site, STREAMZ_APK_URL } from "@/config/site";
 import { isReady, verifyApk } from "@/lib/download";
-import { faqs, searchFaq } from "@/config/faq";
+import { fetchLatestRelease, parseGitHubRelease, parseVersionAndBuild } from "@/lib/release";
+import { buildFaqs, faqs, searchFaq } from "@/config/faq";
 import { features } from "@/config/features";
 import { catalog, catalogById, posterSources } from "@/config/catalog";
 import { liveCategories, liveSurfaces } from "@/config/live-tv";
@@ -27,11 +28,11 @@ describe("StreamZ release rules", () => {
     expect(site.socials).toContainEqual(site.telegram);
   });
   it("publishes only release metadata read from the release asset", () => {
-    expect(site.release.version).toBe("2.3.20");
-    expect(site.release.build).toBe("20320");
+    expect(site.release.version).toBe("2.3.21");
+    expect(site.release.build).toBe("20321");
     expect(site.release.size).toBe("78 MB");
     expect(site.release.checksum).toBe(
-      "412a8502cc66f96164fd7755b259292088e7a3cf5c35e923da665e85f19b124e",
+      "562419eeb1833b6cfc44f1c851c6ee4f66310d65bedbac2b67c9c3bdbb4f24c7",
     );
     expect(site.release.checksum).toMatch(/^[0-9a-f]{64}$/);
     expect(site.release.minimumAndroid).toBe("");
@@ -204,5 +205,46 @@ describe("Site navigation", () => {
   });
   it("links the live TV route from the header", () => {
     expect(site.nav.map((link) => link.to)).toContain("/live-tv");
+  });
+});
+
+describe("Dynamic GitHub release sync", () => {
+  it("computes semantic version and Android versionCode from release tags", () => {
+    expect(parseVersionAndBuild("v2.3.22")).toEqual({ version: "2.3.22", build: "20322" });
+    expect(parseVersionAndBuild("2.4.0")).toEqual({ version: "2.4.0", build: "20400" });
+    expect(parseVersionAndBuild("invalid")).toBeNull();
+  });
+
+  it("parses newer GitHub release assets with verified digest and MiB size", () => {
+    const parsed = parseGitHubRelease({
+      tag_name: "v2.3.22",
+      published_at: "2026-12-15T10:30:00Z",
+      html_url: "https://github.com/mir-majid01/StreamZ/releases/tag/v2.3.22",
+      assets: [
+        {
+          name: "app-release.apk",
+          size: 83_886_080,
+          digest: "sha256:ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789",
+        },
+      ],
+    });
+    expect(parsed).toEqual({
+      ...site.release,
+      version: "2.3.22",
+      build: "20322",
+      size: "80 MB",
+      checksum: "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+      releaseDate: "15 December 2026",
+      changelogUrl: "https://github.com/mir-majid01/StreamZ/releases/tag/v2.3.22",
+    });
+    expect(buildFaqs(parsed ?? undefined).some((f) => f.answer.includes("v2.3.22"))).toBe(true);
+  });
+
+  it("falls back to site.release when GitHub API fails or omits a valid digest", async () => {
+    expect(
+      parseGitHubRelease({ tag_name: "v2.3.22", assets: [{ name: "app-release.apk" }] }),
+    ).toBeNull();
+    const result = await fetchLatestRelease(vi.fn().mockRejectedValue(new Error("rate limit")));
+    expect(result).toEqual(site.release);
   });
 });

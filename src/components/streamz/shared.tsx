@@ -9,9 +9,9 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { DownloadButton } from "./download-button";
-import { faqs } from "@/config/faq";
+import { buildFaqs, faqs } from "@/config/faq";
 import { features } from "@/config/features";
-import { site } from "@/config/site";
+import { useLatestRelease } from "@/lib/release";
 import { FeatureVisual } from "./catalog";
 
 type RevealStyle = "rise" | "mask" | "scale" | "left" | "right";
@@ -101,6 +101,7 @@ export function FeatureGrid({ all = false }: { all?: boolean }) {
   );
 }
 export function DownloadBand() {
+  const release = useLatestRelease();
   return (
     <Reveal reveal="left">
       <section className="download-band wrap">
@@ -116,7 +117,7 @@ export function DownloadBand() {
           </h2>
           <p>A new perspective on entertainment. Built for Android.</p>
           <DownloadButton />
-          <span className="release-note">v{site.release.version} · {site.release.size} · Android APK</span>
+          <span className="release-note">v{release.version} · {release.size} · Android APK</span>
         </div>
         <span className="band-corner">
           MADE FOR ANDROID <ArrowUpRight size={16} />
@@ -125,10 +126,12 @@ export function DownloadBand() {
     </Reveal>
   );
 }
-export function FaqList({ items = faqs, limit }: { items?: typeof faqs; limit?: number }) {
+export function FaqList({ items, limit }: { items?: typeof faqs; limit?: number }) {
+  const release = useLatestRelease();
+  const resolvedItems = items ?? buildFaqs(release);
   return (
     <Accordion type="single" collapsible className="faq-list">
-      {items.slice(0, limit).map((faq) => (
+      {resolvedItems.slice(0, limit).map((faq) => (
         <AccordionItem value={faq.question} key={faq.question}>
           <AccordionTrigger>{faq.question}</AccordionTrigger>
           <AccordionContent>
