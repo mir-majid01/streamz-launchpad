@@ -14,13 +14,13 @@ export const site = {
   telegram: verifiedTelegram,
   telegramUrl: verifiedTelegram.url,
   apkUrl: STREAMZ_APK_URL,
-  // Mirrors the v2.3.19 release asset on the StreamZ repo (GitHub API, 2026-12-14).
-  // Size is MiB, the same unit Android's installer reports: 82,118,674 bytes.
+  // Mirrors the v2.3.20 release asset on the StreamZ repo (GitHub API, 2026-12-14).
+  // Size is MiB, the same unit Android's installer reports: 82,136,602 bytes.
   release: {
-    version: "2.3.19",
-    build: "20319",
+    version: "2.3.20",
+    build: "20320",
     size: "78 MB",
-    checksum: "c1110aea989e7fc6f971f8ad1d2284e06b320ee3f979c3f9e629f7a394be6688",
+    checksum: "412a8502cc66f96164fd7755b259292088e7a3cf5c35e923da665e85f19b124e",
     releaseDate: "14 December 2026",
     packageName: "stream.z",
     repositoryUrl: "https://github.com/mir-majid01/StreamZ",
