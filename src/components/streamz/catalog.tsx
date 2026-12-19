@@ -34,7 +34,11 @@ export function PosterImage({ item, className = "", eager = false }: PosterImage
       className={`poster-image ${className}`}
       src={item.poster}
       alt={item.alt}
+      width={400}
+      height={600}
+      sizes="(max-width: 600px) 145px, 190px"
       loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : "auto"}
       decoding="async"
       onError={() => setFailed(true)}
     />
@@ -79,7 +83,12 @@ export function PosterRail({
   className?: string;
 }) {
   return (
-    <div className={`catalog-rail-region ${className}`} role="region" aria-label={label}>
+    <div
+      className={`catalog-rail-region ${className}`}
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+    >
       <ul className="catalog-rail">
         {items.map((item, index) => (
           <li key={item.id}>
@@ -96,20 +105,20 @@ export function CatalogShowcase() {
     <section className="catalog-showcase" aria-labelledby="catalog-showcase-title">
       <div className="wrap">
         <Reveal className="catalog-showcase-heading" reveal="mask">
-          <Eyebrow>TRENDING THIS WEEK</Eyebrow>
+          <Eyebrow>DISCOVER FILMS &amp; SERIES</Eyebrow>
           <h2 id="catalog-showcase-title">
-            What everyone
+            Find something
             <br />
-            is watching.
+            worth watching.
           </h2>
           <p>
-            The week’s biggest films and series, lined up in one browse. StreamZ sorts them by
-            genre, language and region so the thing you want is the thing you find.
+            Browse films and series by genre, language and region. The posters below are discovery
+            examples of the kind of titles StreamZ helps you find.
           </p>
         </Reveal>
       </div>
       <Reveal reveal="scale" className="catalog-showcase-rail">
-        <PosterRail items={catalog} label="Trending film and series posters" />
+        <PosterRail items={catalog} label="Film and series poster examples — scroll horizontally" />
       </Reveal>
       <p className="catalog-disclosure">
         <span className="tiny-signal" /> DISTRIBUTOR PROMOTIONAL KEY ART · SHOWN AS DISCOVERY
@@ -132,10 +141,7 @@ export function FeatureVisual({ feature }: { feature: Feature }) {
   const [first, second, third] = items;
 
   return (
-    <div
-      className={`feature-visual feature-visual-${feature.visual.kind}`}
-      aria-label={`${feature.title} concept visual`}
-    >
+    <div className={`feature-visual feature-visual-${feature.visual.kind}`} aria-hidden="true">
       {feature.visual.kind === "poster-mosaic" && (
         <div className="feature-visual-mosaic">
           {items.map((item, index) => (
@@ -145,14 +151,14 @@ export function FeatureVisual({ feature }: { feature: Feature }) {
               className={`mosaic-poster mosaic-poster-${index + 1}`}
             />
           ))}
-          <span className="visual-stamp">TRENDING NOW</span>
+          <span className="visual-stamp">BROWSE BY GENRE</span>
         </div>
       )}
 
       {feature.visual.kind === "live-wall" && (
         <div className="feature-visual-live">
           <ul className="live-wall live-wall-mini" aria-label="Live TV categories">
-            {liveCategories.slice(0, 4).map((item, index) => (
+            {liveCategories.slice(0, 4).map((item) => (
               <li
                 className="live-tile"
                 key={item.id}
@@ -160,11 +166,11 @@ export function FeatureVisual({ feature }: { feature: Feature }) {
               >
                 <span className="live-tile-live">
                   <i />
-                  LIVE
+                  LIVE TV
                 </span>
                 <strong>{item.name}</strong>
-                <span className="live-tile-progress" aria-hidden="true">
-                  <b style={{ width: `${46 + index * 12}%` }} />
+                <span className="live-tile-meta">
+                  <em>GUIDE IN APP</em>
                 </span>
               </li>
             ))}

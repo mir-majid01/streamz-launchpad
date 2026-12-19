@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, FileDown, Info, ShieldCheck } from "lucide-react";
+import { Check, Copy, FileDown, Info, ShieldCheck } from "lucide-react";
 import { DownloadButton } from "@/components/streamz/download-button";
 import { Phone } from "@/components/streamz/phone";
 import { Eyebrow, Reveal } from "@/components/streamz/shared";
@@ -37,6 +37,52 @@ function ReleaseStatus({ status }: { status: ApkStatus | "checking" }) {
   );
 }
 
+export function CopyChecksumButton({ checksum }: { checksum: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+
+  async function copyChecksum() {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(checksum);
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = checksum;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        const copied = document.execCommand("copy");
+        textarea.remove();
+        if (!copied) throw new Error("Copy command was rejected");
+      }
+      setState("copied");
+    } catch {
+      setState("failed");
+    }
+  }
+
+  return (
+    <span className="checksum-copy">
+      <button type="button" className="checksum-copy-button" onClick={copyChecksum}>
+        {state === "copied" ? (
+          <Check size={14} aria-hidden="true" />
+        ) : (
+          <Copy size={14} aria-hidden="true" />
+        )}
+        {state === "copied" ? "Copied" : "Copy SHA-256"}
+      </button>
+      <span className="checksum-copy-status" role="status" aria-live="polite">
+        {state === "copied"
+          ? "Checksum copied to clipboard."
+          : state === "failed"
+            ? "Copy failed — select the checksum text manually."
+            : ""}
+      </span>
+    </span>
+  );
+}
+
 function DownloadPage() {
   const [status, setStatus] = useState<ApkStatus | "checking">("checking");
   const release = useLatestRelease();
@@ -55,7 +101,6 @@ function DownloadPage() {
     ["APK size", release.size],
     ["Release date", release.releaseDate],
     ["Package", release.packageName],
-    ["SHA-256", `${release.checksum.slice(0, 16)}…`],
   ];
 
   return (
@@ -87,9 +132,16 @@ function DownloadPage() {
               {releaseEntries.map(([label, value]) => (
                 <div key={label}>
                   <dt>{label}</dt>
-                  <dd title={label === "SHA-256" ? release.checksum : undefined}>{value}</dd>
+                  <dd>{value}</dd>
                 </div>
               ))}
+              <div className="release-checksum-row">
+                <dt>SHA-256</dt>
+                <dd>
+                  <code>{release.checksum}</code>
+                  <CopyChecksumButton checksum={release.checksum} />
+                </dd>
+              </div>
             </dl>
             <a className="release-source" href={release.changelogUrl} rel="noopener noreferrer">
               <FileDown size={13} /> Read the changelog on the release page
@@ -162,9 +214,9 @@ function DownloadPage() {
               <div>
                 <h3>Open the file and allow the source</h3>
                 <p>
-                  Open <b>app-release.apk</b> from the notification or your Downloads folder. Android
-                  will ask you to authorise installing apps from that browser or file manager. Only
-                  approve the source you used here.
+                  Open <b>app-release.apk</b> from the notification or your Downloads folder.
+                  Android will ask you to authorise installing apps from that browser or file
+                  manager. Only approve the source you used here.
                 </p>
               </div>
             </li>

@@ -1,27 +1,11 @@
-import {
-  Bookmark,
-  Compass,
-  Download,
-  Play,
-  Radio,
-  SlidersHorizontal,
-  Star,
-  Wifi,
-  BatteryFull,
-} from "lucide-react";
+import { Bookmark, Compass, Play, Radio, SlidersHorizontal, Wifi, BatteryFull } from "lucide-react";
 import { catalog } from "@/config/catalog";
 import { liveCategories } from "@/config/live-tv";
 import { PosterImage } from "./catalog";
 
 export type PhoneScreen = "home" | "live";
 
-export function Phone({
-  flat = false,
-  screen = "home",
-}: {
-  flat?: boolean;
-  screen?: PhoneScreen;
-}) {
+export function Phone({ flat = false, screen = "home" }: { flat?: boolean; screen?: PhoneScreen }) {
   const featured = catalog[0]!;
   const supporting = catalog.slice(1, 4);
 
@@ -52,11 +36,11 @@ export function Phone({
           </div>
           {screen === "live" ? (
             <>
-              <div className="phone-greeting">LIVE ON AIR</div>
+              <div className="phone-greeting">LIVE TV GUIDE</div>
               <div className="phone-headline">
-                Catch it
+                Live channels,
                 <br />
-                as it happens.
+                one guide.
               </div>
               <div className="phone-live-chips" aria-hidden="true">
                 {liveCategories.slice(0, 4).map((item) => (
@@ -73,29 +57,15 @@ export function Phone({
                     <span className="phone-live-dot" />
                     <strong>{item.name}</strong>
                     <span className="phone-live-now">
-                      <em>NOW</em>
+                      <em>GUIDE</em>
                       <i style={{ width: `${44 + ((index * 11) % 40)}%` }} />
                     </span>
                     <span className="phone-live-next">
-                      <em>NEXT</em>
+                      <em>FILTER</em>
                       <i />
                     </span>
                   </div>
                 ))}
-              </div>
-              <div className="phone-tools">
-                <div>
-                  <Radio size={17} />
-                  <span>On air</span>
-                </div>
-                <div>
-                  <Star size={17} />
-                  <span>Starred</span>
-                </div>
-                <div>
-                  <SlidersHorizontal size={17} />
-                  <span>Filter</span>
-                </div>
               </div>
               <div className="phone-bottom">
                 <span>
@@ -124,7 +94,7 @@ export function Phone({
                 <PosterImage item={featured} className="phone-featured-poster" eager />
                 <div className="phone-featured-scrim" />
                 <div className="phone-featured-copy">
-                  <span className="phone-featured-tag">TRENDING IN THE APP</span>
+                  <span className="phone-featured-tag">FEATURED</span>
                   <strong>{featured.title}</strong>
                   <span className="phone-featured-meta">
                     {featured.year} · {featured.genre.toUpperCase()}
@@ -146,20 +116,6 @@ export function Phone({
                 {supporting.map((item) => (
                   <PosterImage key={item.id} item={item} className="phone-poster-thumb" />
                 ))}
-              </div>
-              <div className="phone-tools">
-                <div>
-                  <Bookmark size={17} />
-                  <span>Your space</span>
-                </div>
-                <div>
-                  <Download size={17} />
-                  <span>On the go</span>
-                </div>
-                <div>
-                  <SlidersHorizontal size={17} />
-                  <span>Your way</span>
-                </div>
               </div>
               <div className="phone-bottom">
                 <span className="selected">

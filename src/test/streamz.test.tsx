@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { site, STREAMZ_APK_URL } from "@/config/site";
 import { isReady, verifyApk } from "@/lib/download";
 import { fetchLatestRelease, parseGitHubRelease, parseVersionAndBuild } from "@/lib/release";
@@ -10,6 +10,10 @@ import { features } from "@/config/features";
 import { catalog, catalogById, posterSources } from "@/config/catalog";
 import { liveCategories, liveSurfaces } from "@/config/live-tv";
 import { DownloadButton } from "@/components/streamz/download-button";
+import { CatalogShowcase } from "@/components/streamz/catalog";
+import { ChannelWall } from "@/components/streamz/live-tv";
+import { Reveal } from "@/components/streamz/shared";
+import { CopyChecksumButton } from "@/routes/download";
 
 const APK_ASSET = "https://github.com/mir-majid01/StreamZ/releases/latest/download/app-release.apk";
 
@@ -246,5 +250,42 @@ describe("Dynamic GitHub release sync", () => {
     ).toBeNull();
     const result = await fetchLatestRelease(vi.fn().mockRejectedValue(new Error("rate limit")));
     expect(result).toEqual(site.release);
+  });
+});
+
+describe("Professional UI polish", () => {
+  it("describes the catalog honestly without unverified trending claims", () => {
+    render(<CatalogShowcase />);
+    expect(screen.getByRole("heading", { name: /find something worth watching/i })).toBeTruthy();
+    expect(screen.queryByText(/what everyone is watching/i)).toBeNull();
+    expect(screen.queryByText(/trending this week/i)).toBeNull();
+    expect(screen.getByRole("region", { name: /poster examples/i }).getAttribute("tabindex")).toBe(
+      "0",
+    );
+  });
+
+  it("labels live tiles as a guide surface, not fake now/next progress", () => {
+    const { container } = render(<ChannelWall limit={2} />);
+    expect(screen.getAllByText(/channel guide in app/i).length).toBe(2);
+    expect(container.querySelector(".live-tile-progress")).toBeNull();
+    expect(screen.queryByText(/^now$/i)).toBeNull();
+  });
+
+  it("keeps reveal content visible when IntersectionObserver is unavailable", () => {
+    render(<Reveal>Visible without an observer</Reveal>);
+    const element = screen.getByText("Visible without an observer");
+    expect(element.className).toContain("is-visible");
+  });
+
+  it("copies the full SHA-256 checksum with accessible feedback", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    render(<CopyChecksumButton checksum={site.release.checksum} />);
+    fireEvent.click(screen.getByRole("button", { name: /copy sha-256/i }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(site.release.checksum));
+    expect(await screen.findByText(/checksum copied to clipboard/i)).toBeTruthy();
   });
 });

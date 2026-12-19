@@ -30,6 +30,9 @@ export function Reveal({ children, className = "", reveal = "rise", ...props }: 
       element.classList.add("is-visible");
       return;
     }
+    // Content is visible by default (including no-JS); only opt into the
+    // hidden-until-revealed state once we know an observer can reveal it.
+    element.classList.add("reveal-ready");
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
@@ -109,15 +112,17 @@ export function DownloadBand() {
           Z
         </div>
         <div>
-          <Eyebrow>YOUR NEXT CHAPTER</Eyebrow>
+          <Eyebrow>DOWNLOAD STREAMZ</Eyebrow>
           <h2>
-            More possibility.
+            Films, series and live TV,
             <br />
-            Right in your pocket.
+            ready on your Android.
           </h2>
-          <p>A new perspective on entertainment. Built for Android.</p>
+          <p>Download the signed APK directly from the official GitHub release.</p>
           <DownloadButton />
-          <span className="release-note">v{release.version} · {release.size} · Android APK</span>
+          <span className="release-note">
+            v{release.version} · {release.size} · Signed Android APK
+          </span>
         </div>
         <span className="band-corner">
           MADE FOR ANDROID <ArrowUpRight size={16} />

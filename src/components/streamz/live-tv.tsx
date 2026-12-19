@@ -6,10 +6,13 @@ import { Eyebrow, Reveal } from "./shared";
 
 const surfaceIcons = { guide: Radio, filter: SlidersHorizontal, star: Star, clock: Clock };
 
-function CategoryTile({ item, index }: { item: LiveCategory; index: number }) {
+function CategoryTile({ item }: { item: LiveCategory }) {
   return (
-    <li className="live-tile" style={{ "--accent": item.accent, "--glow": item.glow } as React.CSSProperties}>
-      <span className="live-tile-bar" aria-hidden="true" style={{ animationDelay: `${index * 90}ms` }}>
+    <li
+      className="live-tile"
+      style={{ "--accent": item.accent, "--glow": item.glow } as React.CSSProperties}
+    >
+      <span className="live-tile-bar" aria-hidden="true">
         <i />
         <i />
         <i />
@@ -17,15 +20,11 @@ function CategoryTile({ item, index }: { item: LiveCategory; index: number }) {
       </span>
       <span className="live-tile-live">
         <i />
-        LIVE
+        LIVE TV
       </span>
       <strong>{item.name}</strong>
-      <span className="live-tile-progress" aria-hidden="true">
-        <b style={{ width: `${52 + ((index * 9) % 38)}%` }} />
-      </span>
       <span className="live-tile-meta">
-        <em>NOW</em>
-        <em>NEXT</em>
+        <em>CHANNEL GUIDE IN APP</em>
       </span>
     </li>
   );
@@ -35,8 +34,8 @@ export function ChannelWall({ limit }: { limit?: number }) {
   const items = liveCategories.slice(0, limit ?? liveCategories.length);
   return (
     <ul className="live-wall" aria-label="Live TV categories">
-      {items.map((item, index) => (
-        <CategoryTile key={item.id} item={item} index={index} />
+      {items.map((item) => (
+        <CategoryTile key={item.id} item={item} />
       ))}
     </ul>
   );
@@ -50,14 +49,13 @@ export function LiveTvShowcase() {
         <Reveal className="live-tv-copy" reveal="left">
           <Eyebrow>LIVE TV</Eyebrow>
           <h2 id="live-tv-title">
-            On air,
+            Live channels,
             <br />
-            the moment it happens.
+            with a proper guide.
           </h2>
           <p>
-            Live channels are not a separate app bolted onto the side. They open inside the same
-            wall you browse films in, with a schedule underneath so you always know what is playing
-            and what comes next.
+            Live TV sits alongside films and series in the same app. Filter channels by category,
+            star your favourites, and check the schedule without leaving StreamZ.
           </p>
           <ul className="live-chips" aria-label="Live TV category filters">
             {liveCategories.slice(0, 6).map((item) => (
@@ -73,8 +71,8 @@ export function LiveTvShowcase() {
         <Reveal className="live-tv-stage" reveal="right">
           <ChannelWall limit={8} />
           <p className="live-caption">
-            <span className="tiny-signal" /> GUIDE SURFACE · CATEGORIES AND SCHEDULE LOAD INSIDE THE
-            APP
+            <span className="tiny-signal" /> ILLUSTRATIVE GUIDE · CHANNELS AND SCHEDULE LOAD INSIDE
+            THE APP
           </p>
         </Reveal>
       </div>
