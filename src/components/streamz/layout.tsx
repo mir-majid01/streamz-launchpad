@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { site } from "@/config/site";
 import { DownloadButton } from "./download-button";
+import { useLatestRelease } from "@/lib/release";
 
 export function BrandMark() {
   return (
@@ -54,6 +55,9 @@ export function Brand() {
 export function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const release = useLatestRelease();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   useEffect(() => {
     setOpen(false);
@@ -76,11 +80,37 @@ export function Header() {
   }, []);
   useEffect(() => {
     if (!open) return;
-    const close = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const firstLink = navRef.current?.querySelector<HTMLElement>("a, button");
+    firstLink?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+        return;
+      }
+      if (event.key !== "Tab" || !navRef.current) return;
+      const focusable = Array.from(
+        navRef.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])"),
+      );
+      if (toggleRef.current) focusable.unshift(toggleRef.current);
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [open]);
   return (
     <>
@@ -107,6 +137,7 @@ export function Header() {
               <DownloadButton compact label="Get the app" />
             </div>
             <Button
+              ref={toggleRef}
               type="button"
               variant="ghost"
               size="icon"
@@ -121,15 +152,35 @@ export function Header() {
           </div>
         </div>
       </header>
+      {!open && pathname !== "/download" && (
+        <div className="mobile-download-bar">
+          <div>
+            <strong>StreamZ for Android</strong>
+            <span>
+              v{release.version} · {release.size} · Signed APK
+            </span>
+          </div>
+          <DownloadButton compact label="Download" />
+        </div>
+      )}
       {open && (
         <>
           <button
             type="button"
             className="mobile-nav-backdrop"
             aria-label="Close navigation"
-            onClick={() => setOpen(false)}
+            tabIndex={-1}
+            onClick={() => {
+              setOpen(false);
+              toggleRef.current?.focus();
+            }}
           />
-          <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation">
+          <nav
+            ref={navRef}
+            id="mobile-navigation"
+            className="mobile-nav"
+            aria-label="Mobile navigation"
+          >
             {site.nav.map((link) => (
               <Link
                 key={link.to}
@@ -157,9 +208,9 @@ export function Footer() {
         <div>
           <Wordmark footer />
           <p>
-            A new perspective on entertainment.
+            Films, series and live TV
             <br />
-            Made for your Android.
+            for Android phones and TV.
           </p>
           <span className="footer-prototype">ANDROID ENTERTAINMENT APP</span>
         </div>
@@ -172,8 +223,8 @@ export function Footer() {
         <div className="footer-column">
           <h3>THE DETAILS</h3>
           <Link to="/support">Help & support</Link>
-          <Link to="/privacy">Privacy template</Link>
-          <Link to="/terms">Terms template</Link>
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/terms">Terms</Link>
         </div>
         <div className="footer-column footer-contact">
           <h3>LET’S CONNECT</h3>
@@ -195,7 +246,8 @@ export function Footer() {
           © {new Date().getFullYear()} {site.name}. All rights reserved.
         </span>
         <span>
-          <span className="tiny-signal" /> A LITTLE DIFFERENT. BY DESIGN.
+          <span className="tiny-signal" aria-hidden="true" /> SIGNED APK · DIRECT FROM GITHUB
+          RELEASES
         </span>
         <a href="#main">Back to top ↑</a>
       </div>
